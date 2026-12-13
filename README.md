@@ -4,6 +4,7 @@
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.0%2B-red.svg)](https://pytorch.org/)
 [![PyG](https://img.shields.io/badge/PyTorch--Geometric-2.4%2B-green.svg)](https://pyg.org/)
 [![License](https://img.shields.io/badge/License-MIT-purple.svg)](LICENSE)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25165546.svg)](https://doi.org/10.5281/zenodo.25165546)
 
 Official implementation, benchmark suite, and LaTeX manuscript for **"Edge-GIDS: Evaluating Wide-and-Deep Graph Attention Networks vs. Tree Ensembles for Edge IoT Intrusion Detection Under Fair Latency and Memory Constraints."**
 
@@ -92,10 +93,14 @@ Upload `main.tex`, `references.bib`, `edge_gids_architecture.png`, `pareto_trade
 ## 📜 Citation
 If you use Edge-GIDS in your research, please cite:
 ```bibtex
-@misc{edge_gids2026,
-  title={Edge-GIDS: Evaluating Wide-and-Deep Graph Attention Networks vs. Tree Ensembles for Edge IoT Intrusion Detection Under Fair Latency and Memory Constraints},
-  author={Vanzara, Gaurav},
-  year={2026},
-  howpublished={\url{https://github.com/vanzaragaurav8/edge-gids}}
+```bibtex
+@software{vanzara2026edgegids,
+  author       = {Vanzara, Gaurav},
+  title        = {{Edge-GIDS: Evaluating Wide-and-Deep Graph Attention Networks vs. Tree Ensembles for Edge IoT Intrusion Detection Under Fair Latency and Memory Constraints}},
+  year         = {2026},
+  publisher    = {Zenodo},
+  version      = {v1.0.1},
+  doi          = {10.5281/zenodo.25165546},
+  url          = {[https://doi.org/10.5281/zenodo.25165546](https://doi.org/10.5281/zenodo.25165546)}
 }
 ```
