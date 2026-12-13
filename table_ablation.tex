@@ -1,0 +1,14 @@
+\begin{table}
+\caption{Component Ablation Analysis (5 Seeds: Mean $\pm$ Std) Isolating Graph Topology, Homophily Filtering, and Wide Skip Connection}
+\label{tab:ablation_study}
+\begin{tabular}{llllllll}
+\toprule
+Architecture Variant & Accuracy (%) & Macro-F1 (%) & Weighted-F1 (%) & FAR (%) & CPU Latency (us) & End-to-End Delay (ms) & Throughput (flows/s) \\
+\midrule
+Variant 1: MLP Only (No Graph Module) & 73.91 ± 0.36 & 64.93 ± 0.84 & 73.27 ± 0.46 & 3.90 ± 0.06 & 1.4 ± 0.1 & 0.19 & 698722 \\
+Variant 2: Unconstrained k-NN (No Homophily Filter) & 73.72 ± 0.22 & 65.29 ± 0.44 & 73.17 ± 0.25 & 3.89 ± 0.04 & 13.0 ± 1.1 & 14.47 & 77376 \\
+Variant 3: Pure GNN (No Wide Raw-Feature Skip) & 73.54 ± 0.09 & 64.58 ± 0.25 & 72.90 ± 0.03 & 3.93 ± 0.02 & 16.5 ± 1.9 & 14.92 & 61167 \\
+Variant 4: Full Edge-GIDS v2 (Proposed) & 73.57 ± 0.22 & 64.99 ± 0.37 & 73.02 ± 0.30 & 3.93 ± 0.03 & 16.5 ± 1.7 & 14.91 & 61128 \\
+\bottomrule
+\end{tabular}
+\end{table}

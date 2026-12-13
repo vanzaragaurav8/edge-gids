@@ -1,0 +1,12 @@
+\begin{table}
+\caption{Impact of Dynamic INT8 Quantization on Edge-GIDS Hardware Efficiency}
+\label{tab:quantization_table}
+\begin{tabular}{lrrrl}
+\toprule
+Precision Format & Model Size (MB) & Per-Flow Latency (us) & Throughput (flows/s) & Memory Reduction \\
+\midrule
+Edge-GIDS v2 (FP32 Full Precision) & 0.410000 & 47.380000 & 21107 & Baseline \\
+Edge-GIDS v2 (INT8 Quantized) & 0.330000 & 56.340000 & 17749 & 19.9% \\
+\bottomrule
+\end{tabular}
+\end{table}

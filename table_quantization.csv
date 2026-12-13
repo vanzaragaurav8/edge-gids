@@ -1,0 +1,3 @@
+Precision Format,Model Size (MB),Per-Flow Latency (us),Throughput (flows/s),Memory Reduction
+Edge-GIDS v2 (FP32 Full Precision),0.41,47.38,21107,Baseline
+Edge-GIDS v2 (INT8 Quantized),0.33,56.34,17749,19.9%

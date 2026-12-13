@@ -1,0 +1,15 @@
+\begin{table}
+\caption{Per-Class F1-Score Breakdown (5 Seeds: Mean $\pm$ Std) with Adequate Support ($>200$ Test Samples)}
+\label{tab:per_class_f1}
+\begin{tabular}{lllllllll}
+\toprule
+Model & Benign & BruteForce & DDoS & DoS & Mirai & Recon & Spoofing & Web \\
+\midrule
+Random Forest & 75.5 ± 0.2 & 52.5 ± 1.0 & 80.0 ± 0.1 & 77.6 ± 0.2 & 99.9 ± 0.0 & 62.3 ± 0.7 & 87.9 ± 0.4 & 41.8 ± 0.7 \\
+XGBoost & 76.1 ± 0.0 & 56.0 ± 0.0 & 80.1 ± 0.0 & 76.9 ± 0.0 & 99.9 ± 0.0 & 62.5 ± 0.0 & 88.3 ± 0.0 & 41.9 ± 0.0 \\
+Edge-MLP & 69.6 ± 0.7 & 42.0 ± 0.8 & 77.7 ± 1.2 & 75.7 ± 1.4 & 99.8 ± 0.0 & 58.9 ± 1.0 & 64.6 ± 0.8 & 22.9 ± 3.6 \\
+1D-CNN & 68.2 ± 1.0 & 36.8 ± 1.5 & 78.4 ± 1.8 & 73.7 ± 2.5 & 99.6 ± 0.1 & 56.9 ± 1.1 & 61.8 ± 1.4 & 8.9 ± 4.7 \\
+Edge-GIDS v2 & 70.6 ± 0.6 & 45.3 ± 1.8 & 78.0 ± 0.3 & 75.3 ± 0.6 & 99.7 ± 0.1 & 58.9 ± 0.6 & 64.9 ± 0.6 & 28.6 ± 3.3 \\
+\bottomrule
+\end{tabular}
+\end{table}
