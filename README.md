@@ -101,11 +101,6 @@ If you use Edge-GIDS in your research, please cite:
   publisher    = {Zenodo},
   version      = {v1.0.0},
   doi          = {10.5281/zenodo.25164759},
-  url          = {[https://doi.org/10.5281/zenodo.25164759](https://doi.org/10.5281/zenodo.25164759)}
-}
-@misc{edge_gids2026,
-  title={Edge-GIDS: Evaluating Wide-and-Deep Graph Attention Networks vs. Tree Ensembles for Edge IoT Intrusion Detection Under Fair Latency and Memory Constraints},
-  author={Gaurav},
-  year={2026}
+  url          = {https://doi.org/10.5281/zenodo.25164759}
 }
 ```
