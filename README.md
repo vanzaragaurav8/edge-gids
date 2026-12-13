@@ -1,9 +1,10 @@
 # Edge-GIDS: A Lightweight Graph-Based Intrusion Detection System for Resource-Constrained IoT Networks
 
-[![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
-[![PyTorch](https://img.shields.io/badge/PyTorch-2.0%2B-red.svg)](https://pytorch.org/)
-[![PyG](https://img.shields.io/badge/PyTorch--Geometric-2.4%2B-green.svg)](https://pyg.org/)
-[![License](https://img.shields.io/badge/License-MIT-purple.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)](https://www.python.org/)
+[![PyTorch](https://img.shields.io/badge/PyTorch-2.0+-ee4c2c.svg)](https://pytorch.org/)
+[![PyG](https://img.shields.io/badge/PyTorch--Geometric-2.4+-3c2179.svg)](https://pyg.org/)
+[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25164759.svg)](https://doi.org/10.5281/zenodo.25164759)
 
 Official implementation, benchmark suite, and LaTeX manuscript for **"Edge-GIDS: Evaluating Wide-and-Deep Graph Attention Networks vs. Tree Ensembles for Edge IoT Intrusion Detection Under Fair Latency and Memory Constraints."**
 
@@ -92,6 +93,16 @@ Upload `main.tex`, `references.bib`, `edge_gids_architecture.png`, `pareto_trade
 ## 📜 Citation
 If you use Edge-GIDS in your research, please cite:
 ```bibtex
+```bibtex
+@software{vanzara2026edgegids,
+  author       = {Vanzara, Gaurav},
+  title        = {{Edge-GIDS: Evaluating Wide-and-Deep Graph Attention Networks vs. Tree Ensembles for Edge IoT Intrusion Detection Under Fair Latency and Memory Constraints}},
+  year         = {2026},
+  publisher    = {Zenodo},
+  version      = {v1.0.0},
+  doi          = {10.5281/zenodo.25164759},
+  url          = {[https://doi.org/10.5281/zenodo.25164759](https://doi.org/10.5281/zenodo.25164759)}
+}
 @misc{edge_gids2026,
   title={Edge-GIDS: Evaluating Wide-and-Deep Graph Attention Networks vs. Tree Ensembles for Edge IoT Intrusion Detection Under Fair Latency and Memory Constraints},
   author={Gaurav},
