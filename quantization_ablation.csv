@@ -1,0 +1,3 @@
+Precision Format,Model Size (MB),Accuracy (%),Macro F1 (%),Window Latency (ms),Per-Flow Latency (us),Throughput (flows/s)
+Edge-GIDS (FP32 Full),0.14,82.66,50.42,1.94,15.13,66107
+Edge-GIDS (INT8 Quantized),0.11,82.27,50.93,2.45,19.13,52286

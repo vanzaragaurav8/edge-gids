@@ -1,0 +1,12 @@
+\begin{table}
+\caption{Impact of INT8 Quantization on Edge-GIDS Hardware Efficiency and Detection Accuracy}
+\label{tab:quantization_ablation}
+\begin{tabular}{lrrrrrr}
+\toprule
+Precision Format & Model Size (MB) & Accuracy (%) & Macro F1 (%) & Window Latency (ms) & Per-Flow Latency (us) & Throughput (flows/s) \\
+\midrule
+Edge-GIDS (FP32 Full) & 0.140000 & 82.660000 & 50.420000 & 1.940000 & 15.130000 & 66107 \\
+Edge-GIDS (INT8 Quantized) & 0.110000 & 82.270000 & 50.930000 & 2.450000 & 19.130000 & 52286 \\
+\bottomrule
+\end{tabular}
+\end{table}
