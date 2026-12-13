@@ -1,6 +1,29 @@
+# Heavy binary weights, arrays, and generated outputs
 *.npz
 *.joblib
 *.pt
 synthetic_ciciot2023.csv
 __pycache__/
 *.pdf
+
+# LaTeX build artifacts & backup template
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.synctex.gz
+main_ieee_backup.tex
+
+# Legacy v1 single-seed scripts/tables (superseded by 5-seed stratified v2 pipeline)
+baseline_results.csv
+baseline_table.tex
+final_results.csv
+final_comparison_table.tex
+quantization_ablation.csv
+quantization_table.tex
+preprocess.py
+train_baselines.py
+train_edge_gids.py
+edge_quantization.py
+edge_gids_pareto_tradeoff.png

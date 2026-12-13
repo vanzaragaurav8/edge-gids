@@ -1,74 +1,422 @@
-\documentclass[journal]{IEEEtran}
+\documentclass[11pt,letterpaper]{article}
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage{cite}
+\usepackage{times}
+\usepackage{microtype}
+\usepackage[margin=1.0in,top=1.0in,bottom=1.0in]{geometry}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[round]{natbib}
 \usepackage{amsmath,amssymb,amsfonts}
 \usepackage{graphicx}
-\usepackage{textcomp}
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{multirow}
 \usepackage{url}
 \usepackage[hidelinks]{hyperref}
 
+% =====================================================================
+% Clean ICLR / Preprint Visual Styling (Zero custom .sty dependencies)
+% =====================================================================
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.5pt}
+\renewcommand{\baselinestretch}{1.06}
+
+% Header & Footer styling
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small Preprint --- Edge-GIDS: Wide-and-Deep GATv2 vs.\ Tree Ensembles for Edge IoT IDS}
+\cfoot{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\fancypagestyle{firststyle}{
+  \fancyhf{}
+  \lhead{\small Open Systems Benchmark (CICIoT2023) --- Reproducible Technical Report}
+  \cfoot{\small\thepage}
+  \renewcommand{\headrulewidth}{0.4pt}
+}
+
+% Clean uppercase/small-caps section headings
+\titleformat{\section}{\large\bfseries\scshape}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalsize\bfseries\scshape}{\thesubsection}{0.9em}{}
+\titlespacing*{\section}{0pt}{14pt plus 3pt minus 2pt}{4pt plus 1pt minus 1pt}
+\titlespacing*{\subsection}{0pt}{10pt plus 2pt minus 1pt}{3pt plus 1pt minus 1pt}
+
 \begin{document}
+\thispagestyle{firststyle}
 
-\title{Edge-GIDS: Evaluating Wide-and-Deep Graph Attention Networks vs.\ Tree Ensembles for Edge IoT Intrusion Detection Under Fair Latency and Memory Constraints}
+% =====================================================================
+% Title Block with Iconic Top/Bottom Horizontal Rules
+% =====================================================================
+\vspace*{2pt}
+\noindent\rule{\linewidth}{2.8pt}
+\begin{flushleft}
+{\LARGE\scshape Edge-GIDS: Evaluating Wide-and-Deep Graph Attention Networks vs.\ Tree Ensembles for Edge IoT Intrusion Detection Under Fair Latency and Memory Constraints\par}
+\end{flushleft}
+\vspace{2pt}
+\noindent\rule{\linewidth}{1.0pt}
+\vspace{8pt}
 
-\author{Vanzara Gaurav\thanks{Bachelor of Computer Engineering Student, LDRP Institute of Technology and Research (LDRP-ITR), Gandhinagar, Gujarat, India (e-mail: gauravvanzara06@gmail.com). Source code, stratified sampling scripts, figure generators, and evaluation tables are openly released for reproducibility.}}
+\begin{flushleft}
+\textbf{Vanzara Gaurav}\\
+Department of Computer Engineering\\
+LDRP Institute of Technology and Research (LDRP-ITR)\\
+Gandhinagar, Gujarat, India\\
+\texttt{gauravvanzara06@gmail.com}
+\end{flushleft}
+\vspace{8pt}
 
-\maketitle
+% =====================================================================
+% Abstract
+% =====================================================================
+\begin{center}
+{\normalsize\bfseries\scshape Abstract}
+\end{center}
+\vspace{-4pt}
+\begin{quote}
+\small
+Graph Neural Networks (GNNs) are increasingly proposed for Internet of Things (IoT) network intrusion detection systems (NIDS), yet many published evaluations suffer from minority-class scarcity, pre-split normalization leakage, or asymmetric CPU timing protocols that omit window-buffering delay. In this open systems study, we present \textbf{Edge-GIDS v2}, a lightweight Wide-and-Deep Graph Attention Network (GATv2, $105{,}928$ parameters, $0.41\text{ MB}$ FP32 / $0.33\text{ MB}$ INT8) paired with homophily-filtered window graph construction ($W = 128$, $\tau = 0.85$), and rigorously benchmark it against tabular tree ensembles and neural baselines across five random seeds on a leak-free, stratified subset of CICIoT2023 ($29{,}400$ flows across $63$ capture files, guaranteeing $\ge 240$ test flows per class). Under an identical $2$-thread CPU profiling protocol that accounts for both inference compute and window-fill buffering delay ($12.80\text{ ms}$ at $10{,}000\text{ flows/s}$), Edge-GIDS v2 achieves $65.18 \pm 0.36\%$ Macro-F1 ($73.32 \pm 0.14\%$ Weighted-F1, $3.89 \pm 0.03\%$ False Alarm Rate), outperforming deep neural baselines Edge-MLP ($63.90 \pm 0.62\%$) and 1D-CNN ($60.54 \pm 0.82\%$) while requiring $3.5\times$ less storage than XGBoost ($1.45\text{ MB}$) and $56\times$ less than Random Forest ($23.18\text{ MB}$). However, XGBoost retains a decisive lead in detection quality ($72.71 \pm 0.00\%$ Macro-F1, $3.21 \pm 0.00\%$ FAR), per-flow CPU latency ($9.5 \pm 0.5\,\mu\text{s}$ vs.\ $29.1 \pm 1.5\,\mu\text{s}$), and end-to-end delay ($1.21\text{ ms}$ vs.\ $16.53\text{ ms}$). Our 5-seed ablation ($p = 0.8957$ for Macro-F1 vs.\ MLP-Only), graph-homophily audit, and INT8 quantization profiling expose concrete engineering trade-offs between tree ensembles, compact MLPs, and synthetic-graph GNNs on tabular IoT telemetry.\footnote{All preprocessing scripts, 5-seed evaluation harnesses, LaTeX tables, and reproducible figure generators are openly released under the MIT license at \url{https://github.com/vanzaragaurav8/edge-gids}.}
+\end{quote}
+\vspace{4pt}
 
-\begin{abstract}
-Graph Neural Networks (GNNs) are increasingly proposed for Internet of Things (IoT) network intrusion detection systems (NIDS), yet many published evaluations suffer from minority-class scarcity, pre-split normalization leakage, or asymmetric CPU timing protocols that omit window-buffering delay. In this open systems study, we present \textbf{Edge-GIDS v2}, a lightweight Wide-and-Deep Graph Attention Network (GATv2, $105{,}928$ parameters, $0.41\text{ MB}$ FP32 / $0.33\text{ MB}$ INT8) paired with homophily-filtered sliding-window graph construction ($W = 128$, $\tau = 0.85$), and rigorously benchmark it against tabular tree ensembles and neural baselines across five random seeds on a leak-free, stratified multi-file subset of CICIoT2023 ($29{,}400$ flows across $63$ capture files, guaranteeing $\ge 240$ test flows per class). Under an identical $2$-thread CPU profiling protocol that accounts for both inference compute and window-fill buffering delay ($12.8\text{ ms}$ at $10{,}000\text{ flows/s}$), Edge-GIDS v2 achieves $65.18 \pm 0.36\%$ Macro-F1 ($73.32 \pm 0.14\%$ Weighted-F1, $3.89 \pm 0.03\%$ False Alarm Rate), outperforming deep neural baselines Edge-MLP ($63.90 \pm 0.62\%$) and 1D-CNN ($60.54 \pm 0.82\%$) while requiring $3.5\times$ less storage than XGBoost ($1.45\text{ MB}$) and $56\times$ less than Random Forest ($23.18\text{ MB}$). However, XGBoost retains a substantial lead in detection quality ($72.71 \pm 0.00\%$ Macro-F1, $3.21 \pm 0.00\%$ FAR), per-flow CPU latency ($9.5 \pm 0.5\,\mu\text{s}$ vs.\ $29.1 \pm 1.5\,\mu\text{s}$), and end-to-end delay ($1.21\text{ ms}$ vs.\ $16.53\text{ ms}$). Our 5-seed component ablation and INT8 quantization profiling expose concrete engineering trade-offs between tree ensembles, compact MLPs, and synthetic-graph GNNs on tabular IoT flow benchmarks.
-\end{abstract}
-
-\begin{IEEEkeywords}
-Internet of Things (IoT), Intrusion Detection System (IDS), Graph Attention Networks (GATv2), XGBoost, CICIoT2023, Edge Computing, Quantization, Empirical Benchmark.
-\end{IEEEkeywords}
-
+% =====================================================================
+% Section 1: Introduction
+% =====================================================================
 \section{Introduction}
-The rapid expansion of heterogeneous Internet of Things (IoT) deployments has turned consumer and industrial edge gateways into primary targets for automated botnets (e.g., Mirai), volumetric flooding (DDoS/DoS), reconnaissance scanning, and credential brute-forcing \cite{neto2023ciciot2023}. Deploying machine learning-based Network Intrusion Detection Systems (NIDS) directly on resource-constrained edge routers introduces strict engineering budgets on memory footprint, CPU thread count, per-flow processing latency, and end-to-end detection delay.
 
-In recent literature, Graph Neural Networks (GNNs) such as E-GraphSAGE \cite{lo2022egraphsage} and attention-based variants \cite{brody2022gatv2} have gained popularity for modeling relational patterns across network traffic. However, when evaluating GNN-based NIDS against classical tabular baselines on flow-aggregated datasets such as CICIoT2023 \cite{neto2023ciciot2023}, three methodological pitfalls frequently distort conclusions:
+The rapid growth of heterogeneous Internet of Things (IoT) deployments has turned consumer and industrial edge gateways into primary targets for automated botnets (e.g., Mirai), volumetric flooding (DDoS/DoS), reconnaissance scanning, and credential brute-forcing \citep{neto2023ciciot2023}. Deploying machine learning-based Network Intrusion Detection Systems (NIDS) directly on resource-constrained edge routers introduces strict engineering budgets on memory footprint, CPU thread count, per-flow processing latency, and end-to-end detection delay.
+
+In recent literature, Graph Neural Networks (GNNs) such as E-GraphSAGE \citep{lo2022egraphsage} and dynamic attention layers like GATv2 \citep{brody2022gatv2} have been widely adopted to capture relational structure across network traffic. However, when evaluating GNN-based NIDS against classical tabular baselines on flow-aggregated datasets such as CICIoT2023 \citep{neto2023ciciot2023}, three common methodological pitfalls frequently distort conclusions:
 \begin{enumerate}
-    \item \textbf{Unreliable minority-class support:} Uniformly subsampling raw traffic files causes flood classes (DDoS/DoS) to dominate while leaving rare attacks (e.g., Web and BruteForce) with fewer than 10 test samples, producing noisy Macro-F1 estimates.
-    \item \textbf{Preprocessing leakage:} Fitting feature scalers or oversamplers prior to train/test splitting leaks test distribution statistics into training.
-    \item \textbf{Asymmetric latency reporting:} Dividing batched window inference time by window size $W$ for graph models while timing single-sample calls for tree baselines---or omitting the window-fill buffering delay required to assemble $W$ flows---creates misleading speedup claims.
+    \item \textbf{Unreliable minority-class support:} Uniformly subsampling raw traffic files allows volumetric flood classes (DDoS/DoS) to dominate while leaving rare attacks (e.g., Web and BruteForce) with fewer than $10$ test flows, producing noisy Macro-F1 estimates.
+    \item \textbf{Preprocessing leakage:} Fitting feature scalers or oversamplers before train/test splitting leaks test-set distribution statistics into training.
+    \item \textbf{Asymmetric latency reporting:} Dividing batched window inference time by window size $W$ for graph models while timing single-sample calls for tree baselines---or omitting the window-fill buffering delay required to collect $W$ flows---creates misleading speedup claims.
 \end{enumerate}
 
-To establish a transparent, reproducible baseline for practitioners and researchers, we design \textbf{Edge-GIDS v2}---combining cosine homophily-filtered flow-window subgraphs with a Wide-and-Deep GATv2 architecture---and evaluate it strictly against Random Forest, XGBoost \cite{chen2016xgboost}, Edge-MLP, and 1D-CNN under unified statistical and systems protocols. Rather than overclaiming superiority over gradient-boosted decision trees on tabular flows, this study makes four concrete, openly verifiable contributions:
+To establish a transparent, reproducible benchmark for practitioners and researchers, we design \textbf{Edge-GIDS v2}---combining cosine homophily-filtered flow-window subgraphs with a Wide-and-Deep GATv2 architecture---and evaluate it under unified statistical and systems protocols against Random Forest, XGBoost \citep{chen2016xgboost}, Edge-MLP, and 1D-CNN. In summary, our main contributions are:
 \begin{itemize}
-    \item \textbf{Leak-Free Stratified CICIoT2023 Protocol:} A streaming multi-file sampler across the $63$-file CSV corpus that caps volumetric floods and preserves minority classes with $\ge 240$ test flows each, paired with train-only \texttt{StandardScaler} normalization.
-    \item \textbf{Wide-and-Deep GATv2 with Homophily Filtering:} A compact $0.41\text{ MB}$ neural architecture fusing raw flow attributes with two residual GATv2 layers over homophily-thresholded ($\tau = 0.85$) and index-chained flow windows ($W = 128$).
-    \item \textbf{5-Seed Multi-Metric \& Fair 2-Thread CPU Profiling:} Joint reporting of Accuracy, Macro-F1, Weighted-F1, False Alarm Rate (FAR), per-flow CPU compute latency, end-to-end delay (including $12.80\text{ ms}$ window-fill latency), and throughput across five independent seeds.
-    \item \textbf{Empirical Diagnosis of the GNN--GBDT Gap:} A 5-seed component ablation and dynamic INT8 quantization analysis demonstrating why gradient-boosted trees still dominate tabular flow statistics \cite{grinsztajn2022tabular}, and clarifying when compact MLPs or GNNs offer practical advantages.
+    \item \textbf{Leak-Free Stratified CICIoT2023 Protocol:} A streaming multi-file sampler across the $63$-file CSV corpus capping volumetric floods and preserving minority attacks with $\ge 240$ test flows each, paired with strictly train-fit normalization.
+    \item \textbf{Wide-and-Deep GATv2 with Homophily Filtering:} A compact $0.41\text{ MB}$ architecture ($105{,}928$ parameters) fusing raw tabular attributes with two residual GATv2 layers over homophily-thresholded ($\tau = 0.85$) flow windows ($W = 128$).
+    \item \textbf{5-Seed Multi-Metric \& Fair 2-Thread CPU Profiling:} Joint reporting of Accuracy, Macro-F1, Weighted-F1, False Alarm Rate (FAR), per-flow CPU latency, end-to-end delay (explicitly including $12.80\text{ ms}$ window fill), and batch throughput across five random seeds.
+    \item \textbf{Empirical Diagnosis of the GNN--GBDT Gap:} A 5-seed component ablation with significance tests, an edge-homophily audit, and INT8 quantization profiling explaining why gradient-boosted trees still dominate tabular flow telemetry \citep{grinsztajn2022tabular}.
 \end{itemize}
 
-\section{Related Work}
+% =====================================================================
+% Section 2: Preliminaries
+% =====================================================================
+\section{Preliminaries}
 
-\subsection{IoT Intrusion Detection Benchmarks}
-Realistic evaluation of IoT NIDS requires diverse device topologies and multi-stage attack taxonomies. Neto et al.\ \cite{neto2023ciciot2023} introduced CICIoT2023, capturing traffic from $105$ real IoT devices across $33$ attack types grouped into seven attack families (DDoS, DoS, Recon, Web, BruteForce, Spoofing, and Mirai) alongside Benign traffic. Because volumetric DDoS and DoS streams constitute the overwhelming majority of raw flow records, naive random sampling severely under-represents Web and BruteForce traffic. Stratified multi-file sampling is therefore essential for credible Macro-F1 reporting.
+\subsection{Flow-Based Intrusion Detection Problem Formulation}
 
-\subsection{Graph Neural Networks and Heterophily in NIDS}
-Lo et al.\ \cite{lo2022egraphsage} demonstrated with E-GraphSAGE that message passing can classify flow records when traffic is represented as a communication graph. To increase attention expressiveness beyond static neighbor rankings in standard GAT, Brody et al.\ \cite{brody2022gatv2} introduced GATv2, which computes dynamic query-conditioned attention coefficients. Nevertheless, Zhu et al.\ \cite{zhu2020beyond} showed that standard GNN neighborhood aggregation degrades sharply under \emph{heterophily}---when adjacent nodes belong to distinct classes---often falling below graph-agnostic MLPs. Retaining ego-embeddings via skip connections helps mitigate feature washout, motivating our Wide-and-Deep fusion design inspired by Cheng et al.\ \cite{cheng2016widedeep}.
+Let $\mathcal{D} = \{(\mathbf{x}_i, y_i)\}_{i=1}^{N}$ denote a corpus of network flow records extracted from edge packet captures, where each flow $\mathbf{x}_i \in \mathbb{R}^{d}$ ($d = 39$ numeric telemetry features in CICIoT2023) is assigned a ground-truth label $y_i \in \mathcal{Y} = \{1, \dots, C\}$ spanning $C = 8$ traffic categories (\textit{Benign}, \textit{BruteForce}, \textit{DDoS}, \textit{DoS}, \textit{Mirai}, \textit{Recon}, \textit{Spoofing}, and \textit{Web}). An edge NIDS classifier $f_\theta : \mathbf{X}_w \mapsto \hat{\mathbf{y}}_w$ must maximize class-balanced detection quality (Macro-F1) and minimize False Alarm Rate (FAR) while fitting within sub-megabyte memory and tight CPU latency budgets.
 
-\subsection{Tree Ensembles vs.\ Neural Networks on Tabular Data}
-Gradient-boosted decision trees such as XGBoost \cite{chen2016xgboost} remain exceptionally strong on medium-scale tabular benchmarks. Grinsztajn et al.\ \cite{grinsztajn2022tabular} systematically established three inductive-bias advantages of tree ensembles over neural networks on tabular data: resilience to uninformative features, invariance to feature orientation via axis-aligned splits, and natural modeling of non-smooth threshold functions. When flow-level CSV datasets lack explicit packet/IP graph identifiers and are instead converted into synthetic similarity graphs, understanding this inductive-bias gap is critical for fair NIDS benchmarking.
+\subsection{Graph Attention Networks and Dynamic Attention (GATv2)}
 
+Consider a graph $\mathcal{G} = (\mathcal{V}, \mathcal{E})$ where each node $i \in \mathcal{V}$ holds an input representation $\mathbf{h}_i \in \mathbb{R}^{d'}$ and neighborhood $\mathcal{N}_i = \{j \in \mathcal{V} \mid (j, i) \in \mathcal{E}\}$. Standard Graph Attention Networks (GAT) compute attention scores by applying a linear projection $\mathbf{W}$ and scoring vector $\mathbf{a}$ consecutively, which \citet{brody2022gatv2} proved collapses into \emph{static attention} whose neighbor ranking is unconditioned on the query node $i$.
+
+To ensure query-conditioned neighbor weighting, we adopt \textbf{GATv2} \citep{brody2022gatv2}, which moves the linear scoring vector $\mathbf{a}$ outside the LeakyReLU nonlinearity:
+\begin{equation}
+e(\mathbf{h}_i, \mathbf{h}_j) = \mathbf{a}^\top \mathrm{LeakyReLU}\!\left(\mathbf{W} \cdot [\mathbf{h}_i \,\|\, \mathbf{h}_j]\right),
+\end{equation}
+where $\|$ denotes concatenation. Edge scores are normalized over $\mathcal{N}_i$ via softmax:
+\begin{equation}
+\alpha_{ij} = \mathrm{softmax}_j\!\left(e(\mathbf{h}_i, \mathbf{h}_j)\right) = \frac{\exp\!\left(e(\mathbf{h}_i, \mathbf{h}_j)\right)}{\sum_{j' \in \mathcal{N}_i} \exp\!\left(e(\mathbf{h}_i, \mathbf{h}_{j'})\right)},
+\end{equation}
+followed by multi-head attention aggregation ($H$ heads) to produce updated node representations.
+
+\subsection{Tabular Inductive Bias and Synthetic Graph Heterophily}
+
+Unlike social or citation networks, flow-aggregated intrusion CSVs contain independent per-flow summary vectors without native host-to-host IP/port edges. Constructing artificial similarity graphs over such windows risks two failure modes identified in prior work:
+\begin{enumerate}
+    \item \textbf{Heterophily Washout:} When edges link flows from distinct attack classes (low edge homophily), neighborhood averaging blurs class boundaries and can degrade below a graph-agnostic MLP \citep{zhu2020beyond}.
+    \item \textbf{Tabular Smoothness Penalty:} Neural projections struggle relative to axis-aligned tree ensembles when informative protocol thresholds co-exist with uninformative columns and non-smooth decision boundaries \citep{grinsztajn2022tabular}.
+\end{enumerate}
+These two mechanisms motivate both our Wide-and-Deep skip architecture and our empirical diagnostic tests in Section~\ref{sec:evaluation}.
+
+% =====================================================================
+% Section 3: Methodology & Edge-GIDS Architecture
+% =====================================================================
 \section{Methodology and Edge-GIDS Architecture}
 
-\subsection{Stratified Sampling and Leak-Free Preprocessing}
-We stream sequentially across the $63$-file CICIoT2023 CSV corpus \cite{neto2023ciciot2023} until target per-class quotas are fulfilled, constructing a balanced evaluation subset of $29{,}400$ flows across $39$ numeric flow features and $8$ classes. Volumetric floods (DDoS, DoS) are capped while scarce categories (Web, BruteForce) are retained up to $1{,}200$ flows each, followed by a stratified $80\% / 20\%$ train/test split ($23{,}520$ training flows; $5{,}880$ test flows). Missing or infinite values are median-imputed, and \texttt{StandardScaler} is fit strictly on the training partition before transforming test features. Table~\ref{tab:dataset_split} summarizes the exact per-class support, ensuring at least $240$ test flows for every class.
+\subsection{Stratified Multi-File Sampling and Leak-Free Preprocessing}
 
-\begin{table}[!t]
+To prevent majority floods from obscuring rare attacks while avoiding preprocessing leakage, we stream sequentially across the $63$-file CICIoT2023 CSV corpus \citep{neto2023ciciot2023} until target per-class quotas are fulfilled. This yields $29{,}400$ flows across $39$ numeric features and $8$ classes. We then apply a stratified $80\% / 20\%$ split ($23{,}520$ training flows; $5{,}880$ test flows), median-impute infinite/missing entries, and fit \texttt{StandardScaler} strictly on the training split prior to transforming test features. Every class retains $\ge 240$ test flows (exact counts in Appendix~\ref{app:data}).
+
+\subsection{Homophily-Filtered Window Graph Construction}
+
+To bound memory on edge hardware, flows are partitioned into fixed-stride non-overlapping windows $\mathbf{X}_w \in \mathbb{R}^{W \times d}$ of size $W = 128$ (remainder windows contain $96$ training flows and $120$ test flows). For each window subgraph $\mathcal{G}_w = (\mathcal{V}_w, \mathcal{E}_w)$, features are $\ell_2$-normalized ($\hat{\mathbf{x}}_i = \mathbf{x}_i / \|\mathbf{x}_i\|_2$) to compute pairwise cosine similarities $\mathbf{S} = \hat{\mathbf{X}}_w \hat{\mathbf{X}}_w^\top$. An edge $(i, j)$ is added under three rules:
+\begin{equation}
+(i, j) \in \mathcal{E}_w \iff (S_{ij} \ge \tau) \;\lor\; (|i - j| = 1) \;\lor\; (i = j),
+\end{equation}
+where $\tau = 0.85$ filters dissimilar pairs, bidirectional sequence chaining ($|i-j|=1$) links adjacent rows, and self-loops preserve node identity. Notably, because stratified splitting shuffles rows prior to windowing, $|i-j|=1$ links arbitrary neighboring indices rather than true chronological arrivals---a property we quantify in Section~\ref{sec:ablation}. For comparison, we also construct an unconstrained $k$-nearest neighbor ($k$-NN, $k = 4$) graph over $\mathbf{S}$ without thresholding or chaining.
+
+\subsection{Wide-and-Deep GATv2 Architecture (Edge-GIDS v2)}
+
+\begin{figure}[t]
 \centering
-\caption{Stratified CICIoT2023 Dataset Partition Across 8 Traffic Classes}
+\includegraphics[width=\textwidth]{edge_gids_architecture.png}
+\caption{End-to-end Edge-GIDS v2 architecture: (Stage~A) homophily-filtered ($\tau = 0.85$) and sequence-chained window subgraph construction ($W = 128$), and (Stage~B) Wide-and-Deep GATv2 classifier combining relational embeddings ($\mathbf{h}^{(2)} \in \mathbb{R}^{96}$) with direct raw flow skip features ($\mathbf{x}_i \in \mathbb{R}^{39}$).}
+\label{fig:architecture}
+\end{figure}
+
+Figure~\ref{fig:architecture} illustrates the full two-stage Edge-GIDS v2 design ($105{,}928$ trainable parameters), inspired by Wide-and-Deep learning \citep{cheng2016widedeep}:
+\begin{enumerate}
+    \item \textbf{Point Projection:} Raw flows $\mathbf{x}_i \in \mathbb{R}^{39}$ map to $\mathbf{h}_i^{(0)} \in \mathbb{R}^{96}$ via a linear layer, \texttt{LayerNorm}, \texttt{GELU}, and dropout ($p = 0.15$).
+    \item \textbf{Residual GATv2 Message Passing:} Two stacked \texttt{GATv2Conv} layers \citep{brody2022gatv2} ($H = 2$ heads averaged via \texttt{concat=False}, attention dropout $0.1$) update representations for $\ell \in \{1, 2\}$:
+    \begin{equation}
+        \mathbf{h}_i^{(\ell)} = \mathrm{LayerNorm}\!\left(\mathbf{h}_i^{(\ell-1)} + \mathrm{GELU}\!\left(\mathrm{GATv2}^{(\ell)}(\mathbf{h}^{(\ell-1)}, \mathcal{E}_w)_i\right)\right).
+    \end{equation}
+    \item \textbf{Wide-and-Deep Fusion Head:} To protect sharp tabular thresholds from graph smoothing, raw inputs bypass message passing and concatenate directly with the deep graph embedding: $\mathbf{z}_i = [\mathbf{x}_i \,\|\, \mathbf{h}_i^{(2)}] \in \mathbb{R}^{135}$. A $3$-layer classifier ($135 \to 128 \to 64 \to 8$) with \texttt{LayerNorm}, \texttt{GELU}, and dropout ($p = 0.15$) outputs threat logits.
+\end{enumerate}
+
+\subsection{Baselines and Fair 2-Thread CPU Profiling Protocol}
+
+We evaluate Edge-GIDS v2 against four baselines (theoretical complexity and parameter counts are detailed in Appendix~\ref{app:complexity}): \textbf{Random Forest} ($100$ trees, max depth $15$, $23.18\text{ MB}$), \textbf{XGBoost} ($100$ trees, max depth $6$, $\mathrm{lr}=0.1$, $1.45\text{ MB}$) \citep{chen2016xgboost}, \textbf{Edge-MLP} ($39 \to 96 \to 48 \to 8$, $9{,}176$ params, $0.06\text{ MB}$), and \textbf{1D-CNN} (two $1\text{D}$ conv blocks + dense head, $23{,}496$ params, $0.10\text{ MB}$). Exact training hyperparameters appear in Appendix~\ref{app:data}.
+
+All models are trained across five independent seeds ($\{42, 101, 2024, 777, 999\}$). CPU inference is strictly locked to $2$ threads on identical batches of size $B = 128$ ($20$ warm-up runs followed by $100$ timed runs, reporting median time $t_{\text{med}}$). Alongside per-flow latency ($t_{\text{med}}/B$) and throughput ($B/t_{\text{med}}$), end-to-end delay $t_{\text{E2E}}$ equals $t_{\text{med}}$ for flow-independent models, and adds the window-fill buffering time $t_{\text{buf}} = W / R_{\text{in}} = 128 / 10{,}000 = 12.80\text{ ms}$ (at $R_{\text{in}} = 10{,}000\text{ flows/s}$) for window-based graph models:
+\begin{equation}
+t_{\text{E2E}} = t_{\text{med}} + \mathbb{I}_{\text{graph}} \cdot \frac{W}{R_{\text{in}}}.
+\end{equation}
+
+% =====================================================================
+% Section 4: Evaluation
+% =====================================================================
+\section{Evaluation}
+\label{sec:evaluation}
+
+\subsection{Multi-Seed Comparison Against Baselines}
+
+\textbf{Setup.} All five models are trained and evaluated on the identical stratified CICIoT2023 split across five seeds. Following Table conventions in prior benchmarking studies, the best score among neural architectures is marked in \textbf{bold}, and the globally best result across all models is marked in \textbf{\underline{bold and underline}}.
+
+\begin{table}[t]
+\centering
+\caption{5-Seed Statistical Comparison ($\text{Mean} \pm \text{Std}$) Under Fair 2-Thread CPU Profiling. Best neural result in \textbf{bold}; globally best overall is bolded and underlined.}
+\label{tab:multi_seed_comparison}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccccc}
+\toprule
+\textbf{Model} & \textbf{Acc (\%)} & \textbf{Macro-F1} & \textbf{W-F1 (\%)} & \textbf{FAR (\%)} & \textbf{Lat ($\mu$s)} & \textbf{E2E (ms)} & \textbf{Tput (/s)} & \textbf{Size} \\
+\midrule
+Random Forest  & $78.49 \pm 0.15$ & $72.20 \pm 0.28$ & $78.10 \pm 0.16$ & $3.22 \pm 0.02$ & $224.1 \pm 27.2$ & 28.68 & 4,518 & 23.18 MB \\
+XGBoost        & \underline{\textbf{78.59 $\pm$ 0.00}} & \underline{\textbf{72.71 $\pm$ 0.00}} & \underline{\textbf{78.26 $\pm$ 0.00}} & \underline{\textbf{3.21 $\pm$ 0.00}} & $9.5 \pm 0.5$ & 1.21 & 105,671 & 1.45 MB \\
+Edge-MLP       & $73.66 \pm 0.23$ & $63.90 \pm 0.62$ & $72.80 \pm 0.39$ & $3.92 \pm 0.05$ & \underline{\textbf{1.2 $\pm$ 0.1}} & \underline{\textbf{0.15}} & \underline{\textbf{856,896}} & \underline{\textbf{0.06 MB}} \\
+1D-CNN         & $72.51 \pm 0.63$ & $60.54 \pm 0.82$ & $71.17 \pm 0.58$ & $4.10 \pm 0.10$ & $11.3 \pm 0.5$ & 1.45 & 88,489 & 0.10 MB \\
+\midrule
+\textbf{Edge-GIDS v2} & \textbf{73.88 $\pm$ 0.19} & \textbf{65.18 $\pm$ 0.36} & \textbf{73.32 $\pm$ 0.14} & \textbf{3.89 $\pm$ 0.03} & $29.1 \pm 1.5$ & $16.53^\dagger$ & 34,441 & 0.41 MB \\
+\bottomrule
+\multicolumn{9}{l}{\footnotesize $^\dagger$Includes $12.80\text{ ms}$ window-fill buffering delay ($W=128$ at $10{,}000\text{ flows/s}$) plus median graph inference time.}
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{pareto_tradeoff.png}
+\caption{Empirical trade-off analysis across 5 seeds on stratified CICIoT2023: (a) Macro-F1 vs.\ end-to-end delay (log scale), showing the Pareto frontier formed by Edge-MLP and XGBoost alongside the $12.80\text{ ms}$ window-fill barrier of Edge-GIDS v2; (b) per-class F1 breakdown across all eight classes.}
+\label{fig:pareto}
+\end{figure}
+
+\textbf{Results.} As shown in Table~\ref{tab:multi_seed_comparison} and Figure~\ref{fig:pareto}(a), \textbf{Edge-GIDS v2 leads all neural baselines} in accuracy ($73.88 \pm 0.19\%$), Macro-F1 ($65.18 \pm 0.36\%$, beating Edge-MLP by $+1.28\%$ and 1D-CNN by $+4.64\%$), Weighted-F1 ($73.32 \pm 0.14\%$), and FAR ($3.89 \pm 0.03\%$), while reducing storage $3.5\times$ below XGBoost ($0.41\text{ MB}$ vs.\ $1.45\text{ MB}$) and $56\times$ below Random Forest ($23.18\text{ MB}$). Globally, however, \textbf{XGBoost and Edge-MLP trace the Accuracy--Delay Pareto frontier}: XGBoost reaches $72.71\%$ Macro-F1 at $9.5\,\mu\text{s}$ per-flow compute ($1.21\text{ ms}$ E2E delay), whereas Edge-MLP achieves $0.15\text{ ms}$ E2E delay in just $0.06\text{ MB}$. Because Edge-GIDS v2 must buffer $W=128$ flows ($12.80\text{ ms}$), its total delay rises to $16.53\text{ ms}$.
+
+\subsection{Per-Class Detection and Confusion Analysis}
+
+\textbf{Results.} Table~\ref{tab:per_class_f1} and Figure~\ref{fig:pareto}(b) break down per-class F1 across all eight traffic classes. All models classify Mirai near ceiling ($99.6\text{--}99.9\%$). Among neural models, Edge-GIDS v2 improves most strongly on minority classes: BruteForce ($45.3\%$ vs.\ $42.0\%$ Edge-MLP and $36.8\%$ 1D-CNN) and Web ($28.6\%$ vs.\ $22.9\%$ and $8.9\%$). Yet XGBoost leads all non-DoS classes, notably outperforming Edge-GIDS v2 on Spoofing ($88.3\%$ vs.\ $64.9\%$), BruteForce ($56.0\%$), and Web ($41.9\%$).
+
+\begin{table}[t]
+\centering
+\caption{Per-Class F1-Score Breakdown (\% $\text{Mean} \pm \text{Std}$ Across 5 Seeds; Test Support $\ge 240$ Per Class). Best neural in \textbf{bold}; best overall is bolded and underlined.}
+\label{tab:per_class_f1}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccccc}
+\toprule
+\textbf{Model} & \textbf{Benign} & \textbf{BruteForce} & \textbf{DDoS} & \textbf{DoS} & \textbf{Mirai} & \textbf{Recon} & \textbf{Spoofing} & \textbf{Web} \\
+\midrule
+Random Forest  & $75.5 \pm 0.2$ & $52.5 \pm 1.0$ & $80.0 \pm 0.1$ & \underline{\textbf{77.6 $\pm$ 0.2}} & \underline{\textbf{99.9 $\pm$ 0.0}} & $62.3 \pm 0.7$ & $87.9 \pm 0.4$ & $41.8 \pm 0.7$ \\
+XGBoost        & \underline{\textbf{76.1 $\pm$ 0.0}} & \underline{\textbf{56.0 $\pm$ 0.0}} & \underline{\textbf{80.1 $\pm$ 0.0}} & $76.9 \pm 0.0$ & \underline{\textbf{99.9 $\pm$ 0.0}} & \underline{\textbf{62.5 $\pm$ 0.0}} & \underline{\textbf{88.3 $\pm$ 0.0}} & \underline{\textbf{41.9 $\pm$ 0.0}} \\
+Edge-MLP       & $69.6 \pm 0.7$ & $42.0 \pm 0.8$ & $77.7 \pm 1.2$ & \textbf{75.7 $\pm$ 1.4} & \textbf{99.8 $\pm$ 0.0} & \textbf{58.9 $\pm$ 1.0} & $64.6 \pm 0.8$ & $22.9 \pm 3.6$ \\
+1D-CNN         & $68.2 \pm 1.0$ & $36.8 \pm 1.5$ & \textbf{78.4 $\pm$ 1.8} & $73.7 \pm 2.5$ & $99.6 \pm 0.1$ & $56.9 \pm 1.1$ & $61.8 \pm 1.4$ & $8.9 \pm 4.7$  \\
+\midrule
+\textbf{Edge-GIDS v2} & \textbf{70.6 $\pm$ 0.6} & \textbf{45.3 $\pm$ 1.8} & $78.0 \pm 0.3$ & $75.3 \pm 0.6$ & $99.7 \pm 0.1$ & \textbf{58.9 $\pm$ 0.6} & \textbf{64.9 $\pm$ 0.6} & \textbf{28.6 $\pm$ 3.3} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\textbf{Error Diagnosis.} Figure~\ref{fig:confusion_matrix} reveals that Edge-GIDS v2 errors concentrate along two boundaries: (i) intra-flood confusion between DDoS and DoS ($27\%$ of DDoS predicted as DoS; $17\%$ vice versa) with $0.00$ leakage into non-flood classes, and (ii) low-volume application-layer attacks (Web $17\%$ recall, BruteForce $40\%$, Recon $59\%$, Spoofing $62\%$) overlapping with Benign and Recon when payload contents are omitted from summary statistics.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.72\textwidth]{edge_gids_confusion_matrix.png}
+\caption{Normalized confusion matrix for Edge-GIDS v2 on the stratified test set ($5{,}880$ flows). Flood categories isolate cleanly, whereas low-volume BruteForce and Web attacks overlap with Benign and Recon.}
+\label{fig:confusion_matrix}
+\end{figure}
+
+\subsection{Component Ablation and Graph Homophily Audit}
+\label{sec:ablation}
+
+\textbf{Setup.} To isolate the contribution of each architectural component without baseline drift, we evaluate four controlled variants inside the identical \texttt{EdgeGIDSModel} backbone across all five seeds ($12$ epochs each): \textbf{Variant~1 (MLP Only)} disables graph layers (\texttt{use\_graph=False}); \textbf{Variant~2 (Unconstrained $k$-NN)} replaces $\tau=0.85$ + chaining with fixed-degree $k=4$ neighbors; \textbf{Variant~3 (Pure GNN)} removes the wide raw-feature skip (\texttt{use\_wide\_skip=False}); and \textbf{Variant~4 (Full Edge-GIDS v2)}.
+
+\begin{table}[t]
+\centering
+\caption{5-Seed Component Ablation ($\text{Mean} \pm \text{Std}$) Inside \texttt{EdgeGIDSModel} ($12$ Epochs).}
+\label{tab:ablation_study}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccc}
+\toprule
+\textbf{Architecture Variant} & \textbf{Acc (\%)} & \textbf{Macro-F1} & \textbf{W-F1 (\%)} & \textbf{FAR (\%)} & \textbf{Lat ($\mu$s)} & \textbf{E2E (ms)} & \textbf{Tput (/s)} \\
+\midrule
+Variant 1: MLP Only (No Graph)       & \textbf{73.91 $\pm$ 0.36} & $64.93 \pm 0.84$ & \textbf{73.27 $\pm$ 0.46} & $3.90 \pm 0.06$ & \textbf{1.4 $\pm$ 0.1} & \textbf{0.19} & \textbf{698,722} \\
+Variant 2: Unconstrained $k$-NN      & $73.72 \pm 0.22$ & \textbf{65.29 $\pm$ 0.44} & $73.17 \pm 0.25$ & \textbf{3.89 $\pm$ 0.04} & $13.0 \pm 1.1$ & 14.47 & 77,376 \\
+Variant 3: Pure GNN (No Wide Skip)   & $73.54 \pm 0.09$ & $64.58 \pm 0.25$ & $72.90 \pm 0.03$ & $3.93 \pm 0.02$ & $16.5 \pm 1.9$ & 14.92 & 61,167 \\
+Variant 4: Full Edge-GIDS v2         & $73.57 \pm 0.22$ & $64.99 \pm 0.37$ & $73.02 \pm 0.30$ & $3.93 \pm 0.03$ & $16.5 \pm 1.7$ & 14.91 & 61,128 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Window Graph Topology \& Edge Homophily Audit ($W=128$, $184$ Train / $46$ Test Windows).}
+\label{tab:graph_audit}
+\small
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Graph Builder} & \textbf{Split} & \textbf{Avg.\ Edges $|\mathcal{E}_w|$} & \textbf{Avg.\ Degree} & \textbf{Non-Self Edge Homophily (\%)} \\
+\midrule
+Homophily ($\tau = 0.85$ + chain) & Train / Test & 1,222.1 / 1,200.8 & 9.56 / 9.39 & 53.78 / 53.76 \\
+Unconstrained $k$-NN ($k = 4$)    & Train / Test & \textbf{639.1 / 639.1} & \textbf{5.00 / 5.00} & \textbf{56.99 / 56.77} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Results.} Two insights stand out from Tables~\ref{tab:ablation_study} and~\ref{tab:graph_audit} (paired significance tests in Appendix~\ref{app:sig}):
+\begin{itemize}
+    \item \textbf{Wide Skip \& Variance Control:} Adding the wide raw-feature skip recovers $+0.41\%$ Macro-F1 over Pure GNN ($64.99\%$ vs.\ $64.58\%$), while GATv2 aggregation cuts Macro-F1 standard deviation from $\pm 0.84\%$ (MLP Only) to $\pm 0.37\%$. However, MLP Only ties Full Edge-GIDS v2 statistically ($64.93\%$ vs.\ $64.99\%$, $p = 0.8957$) at a $12\times$ speedup in CPU compute ($1.4\,\mu\text{s}$ vs.\ $16.5\,\mu\text{s}$, $p = 0.0001$) and $78\times$ lower E2E delay ($0.19\text{ ms}$ vs.\ $14.91\text{ ms}$).
+    \item \textbf{Why Unconstrained $k$-NN ($k=4$) Beats $\tau=0.85$ + Chain:} Table~\ref{tab:graph_audit} uncovers the exact structural cause: global $\tau=0.85$ thresholding plus sequence chaining over shuffled windows yields nearly $2\times$ denser graphs ($1{,}200.8$ edges, avg.\ degree $9.39$) and \emph{lower} non-self edge homophily ($53.76\%$) than sparse $k=4$ neighborhoods ($639.1$ edges, avg.\ degree $5.00$, $56.77\%$ non-self homophily). Thus $k$-NN runs faster ($13.0\,\mu\text{s}$ vs.\ $16.5\,\mu\text{s}$) and achieves higher Macro-F1 ($65.29\%$ vs.\ $64.99\%$). Note that standalone ablation CPU timing yielded $16.5\,\mu\text{s}$ for Variant~4 versus $29.1\,\mu\text{s}$ during the full sweep in Table~\ref{tab:multi_seed_comparison} due to host scheduling variance; window fill ($12.80\text{ ms}$) dominates E2E delay in both runs.
+\end{itemize}
+
+\subsection{Dynamic INT8 Quantization Profiling}
+
+\textbf{Results.} Table~\ref{tab:quantization_table} profiles serialized storage and $2$-thread CPU inference speed on \texttt{EdgeGIDSModel} under PyTorch dynamic INT8 quantization of \texttt{nn.Linear} layers. Storage shrinks by $19.9\%$ ($0.41\text{ MB} \to 0.33\text{ MB}$), while LayerNorm and GATv2 attention scalars remain FP32. Because hidden widths are small ($96\text{--}128$), runtime activation quantization/dequantization overhead increases CPU latency from $47.38\,\mu\text{s}$ to $56.34\,\mu\text{s}$ per flow.
+
+\begin{table}[t]
+\centering
+\caption{Dynamic INT8 Quantization Impact on Edge-GIDS v2 Footprint and 2-Thread CPU Speed.}
+\label{tab:quantization_table}
+\small
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Precision Format} & \textbf{Model Size (MB)} & \textbf{Per-Flow Latency ($\mu$s)} & \textbf{Throughput (flows/s)} & \textbf{Memory Reduction} \\
+\midrule
+FP32 Baseline & 0.41 & \textbf{47.38} & \textbf{21,107} & Baseline \\
+INT8 Dynamic  & \textbf{0.33} & 56.34 & 17,749 & 19.9\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =====================================================================
+% Section 5: Discussion
+% =====================================================================
+\section{Discussion}
+
+\textbf{Which IDS model should I deploy on the edge?} It is tempting to assume that adding a graph attention module universally improves IoT intrusion detection. Our controlled evaluation demonstrates otherwise, yielding direct deployment guidance grounded in the inductive-bias framework of \citet{grinsztajn2022tabular}:
+\begin{enumerate}
+    \item \textbf{Edge Gateways with $\ge 2\text{ MB}$ RAM (Use XGBoost):} When traffic monitors extract flow-level tabular summaries, axis-aligned tree splits naturally isolate protocol thresholds and ignore noisy columns, making \textbf{XGBoost} ($1.45\text{ MB}$, $9.5\,\mu\text{s}$, $72.71\%$ Macro-F1) the clear Pareto choice.
+    \item \textbf{Ultra-Constrained Nodes $< 100\text{ KB}$ (Use Edge-MLP):} When memory or strict sub-millisecond latency forbids tree ensembles, a compact \textbf{Edge-MLP} ($0.06\text{ MB}$, $1.2\,\mu\text{s}$, $0.15\text{ ms}$ E2E delay) captures nearly identical neural accuracy without the $12.80\text{ ms}$ window-fill bottleneck.
+    \item \textbf{When Should GNNs Be Used?} Synthesizing $k$-NN or cosine-similarity windows over shuffled tabular flows only achieves $\sim 54\text{--}57\%$ non-self homophily and cannot substitute for real packet/socket topology. Graph-based IDS architectures should be reserved for telemetry where authentic multi-host edges (source/destination IPs and ports, e.g., lateral movement paths) are preserved.
+    \item \textbf{Quantization Pitfall on Small MLPs/GNNs:} Dynamic INT8 reduces storage ($19.9\%$), but should not be assumed to accelerate narrow layers ($d' \le 128$) on x86 CPUs unless native INT8 kernels outweigh activation quantization overhead.
+\end{enumerate}
+
+% =====================================================================
+% Section 6: Related Work
+% =====================================================================
+\section{Related Work}
+
+\textbf{IoT Intrusion Benchmarks.} \citet{neto2023ciciot2023} introduced CICIoT2023 using $105$ real IoT devices across $33$ attacks grouped into seven families plus Benign traffic. Because volumetric floods dominate raw CSV records, our stratified sampler guarantees $>200$ test flows per rare class so Macro-F1 reflects minority detection credibly.
+
+\textbf{GNNs and Heterophily in NIDS.} \citet{lo2022egraphsage} adapted GraphSAGE for edge-attributed flow classification (E-GraphSAGE). \citet{brody2022gatv2} fixed GAT's static attention ranking via GATv2, which serves as our relational block. \citet{zhu2020beyond} demonstrated that GNNs falter under heterophily and motivated ego-neighbor separation, closely related to our raw-feature Wide skip \citep{cheng2016widedeep}.
+
+\textbf{Tree Ensembles vs.\ Deep Learning.} \citet{chen2016xgboost} popularized scalable gradient boosting (XGBoost), and \citet{grinsztajn2022tabular} explained why tree ensembles consistently beat deep networks on medium-scale tabular benchmarks due to orientation sensitivity and non-smooth target boundaries. Our results extend this finding specifically to edge-profiled IoT flow intrusion detection.
+
+% =====================================================================
+% Section 7: Conclusion
+% =====================================================================
+\section{Conclusion}
+
+We presented Edge-GIDS v2 alongside a leak-free, 5-seed, fair-CPU benchmark on CICIoT2023 comparing Wide-and-Deep GATv2 against tree ensembles and compact neural baselines. While Edge-GIDS v2 outperforms Edge-MLP and 1D-CNN in Macro-F1 within a compact $0.41\text{ MB}$ ($0.33\text{ MB}$ INT8) footprint, XGBoost retains a decisive advantage in detection accuracy ($72.71\%$ Macro-F1), FAR ($3.21\%$), and end-to-end speed ($1.21\text{ ms}$), and an MLP-only variant matches Edge-GIDS v2 statistically ($p = 0.8957$) without $12.80\text{ ms}$ window-fill latency. By transparently reporting negative graph gains alongside end-to-end buffering delays and homophily audits, we hope this open study guides practitioners toward simpler, faster edge deployments and encourages future GNN-IDS work to evaluate on authentic host-topology graphs.
+
+% =====================================================================
+% References
+% =====================================================================
+\bibliographystyle{abbrvnat}
+\bibliography{references}
+
+% =====================================================================
+% Appendix (Inspired by Brody et al., ICLR 2022)
+% =====================================================================
+\newpage
+\appendix
+
+\section{Statistical Significance ($p$-Values)}
+\label{app:sig}
+
+Table~\ref{tab:pvalues} reports two-sided paired $t$-test $p$-values across all five seeds ($\{42, 101, 2024, 777, 999\}$) comparing Full Edge-GIDS v2 (Variant~4) against each ablation variant from Table~\ref{tab:ablation_study}. Differences in Macro-F1 and FAR between Variant~4 and Variant~1 (MLP Only) are statistically indistinguishable ($p = 0.8957$ and $p = 0.4631$), whereas the CPU compute latency penalty of graph message passing is highly significant ($p = 0.0001$).
+
+\begin{table}[h]
+\centering
+\caption{Paired Two-Sided $t$-Test $p$-Values Comparing Variant~4 (Full Edge-GIDS v2) vs.\ Ablation Variants Across 5 Seeds.}
+\label{tab:pvalues}
+\small
+\begin{tabular}{lccc}
+\toprule
+\textbf{Comparison Pair} & \textbf{Macro-F1 $p$-value} & \textbf{FAR $p$-value} & \textbf{CPU Latency $p$-value} \\
+\midrule
+Variant 4 vs.\ Variant 1 (MLP Only)       & 0.8957 & 0.4631 & \textbf{0.0001} \\
+Variant 4 vs.\ Variant 2 ($k$-NN $k=4$)   & 0.3710 & 0.1416 & 0.0524 \\
+Variant 4 vs.\ Variant 3 (No Wide Skip)   & 0.1759 & 0.8605 & 0.9956 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Time and Parameter Complexity Analysis}
+\label{app:complexity}
+
+Table~\ref{tab:complexity} summarizes per-window inference complexity and exact parameter/storage footprints for a window of $W = 128$ flows, input dimension $d = 39$, hidden dimension $d' = 96$, attention heads $H = 2$, and tree ensemble count $T = 100$ with maximum depth $D_{\max}$. Consistent with \citet{brody2022gatv2}, each GATv2 layer requires $\mathcal{O}(W d'^2 + |\mathcal{E}_w| d')$ per head. Because global $\tau = 0.85$ thresholding yields $|\mathcal{E}_w| \approx 1{,}201$ test edges versus $639$ under $k = 4$, Edge-GIDS v2 incurs nearly double the edge-level message-passing cost alongside $W d$ window buffering.
+
+\begin{table}[h]
+\centering
+\caption{Theoretical Inference Complexity and Exact Model Footprint Comparison.}
+\label{tab:complexity}
+\small
+\begin{tabular}{llrr}
+\toprule
+\textbf{Model} & \textbf{Per-Window ($W$) Time Complexity} & \textbf{Trainable Params} & \textbf{Serialized Size} \\
+\midrule
+Random Forest  & $\mathcal{O}(W \cdot T \cdot D_{\max})$ ($D_{\max}=15$) & --- & 23.18 MB \\
+XGBoost        & $\mathcal{O}(W \cdot T \cdot D_{\max})$ ($D_{\max}=6$)  & --- & 1.45 MB \\
+Edge-MLP       & $\mathcal{O}(W \cdot d d')$                            & 9,176   & 0.06 MB \\
+1D-CNN         & $\mathcal{O}(W \cdot d \cdot C_1 C_2)$                 & 23,496  & 0.10 MB \\
+Edge-GIDS v2   & $\mathcal{O}(W d d' + W H d'^2 + |\mathcal{E}_w| H d' + W^2 d)$ & 105,928 & 0.41 MB (0.33 INT8) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Data Statistics and Training Hyperparameters}
+\label{app:data}
+
+Table~\ref{tab:dataset_split} lists the exact per-class support produced by \texttt{preprocess\_stratified.py}, and Table~\ref{tab:hyperparams} documents all training and profiling settings from \texttt{master\_evaluator.py} for full reproducibility.
+
+\begin{table}[h]
+\centering
+\caption{Stratified CICIoT2023 Partition Across 8 Classes ($29{,}400$ Flows Total, $39$ Numeric Features).}
 \label{tab:dataset_split}
+\small
 \begin{tabular}{lrrr}
 \toprule
-\textbf{Class} & \textbf{Train Flows} & \textbf{Test Flows} & \textbf{Total Flows} \\
+\textbf{Traffic Class} & \textbf{Train Flows} & \textbf{Test Flows} & \textbf{Total Flows} \\
 \midrule
 Benign     & 3,200 & 800   & 4,000 \\
 BruteForce & 960   & 240   & 1,200 \\
@@ -84,169 +432,23 @@ Web        & 960   & 240   & 1,200 \\
 \end{tabular}
 \end{table}
 
-\subsection{Homophily-Filtered Window Graph Construction}
-To operate on bounded edge memory without storing global traffic graphs, flows are partitioned into fixed-stride (non-overlapping) windows $\mathbf{X}_w \in \mathbb{R}^{W \times d}$ with window size $W = 128$ and feature dimension $d = 39$ (final remainder windows contain $96$ training flows and $120$ test flows). Each window induces a dynamic subgraph $\mathcal{G}_w = (\mathcal{V}_w, \mathcal{E}_w)$. First, node features are $\ell_2$-normalized ($\hat{\mathbf{x}}_i = \mathbf{x}_i / \|\mathbf{x}_i\|_2$) to compute the pairwise cosine similarity matrix $\mathbf{S} = \hat{\mathbf{X}}_w \hat{\mathbf{X}}_w^\top$. An edge $(i, j)$ is added according to three rules:
-\begin{equation}
-(i, j) \in \mathcal{E}_w \iff (S_{ij} \ge \tau) \;\lor\; (|i - j| = 1) \;\lor\; (i = j),
-\end{equation}
-where $\tau = 0.85$ enforces feature-space homophily to suppress spurious edges between dissimilar traffic classes, bidirectional sequence chaining ($|i-j|=1$) connects adjacent rows within a window, and self-loops retain node identity. Note that because stratified splitting shuffles flows prior to windowing, $|i-j|=1$ links arbitrary neighboring indices rather than true chronological arrivals---an effect we revisit in Section~V. For ablation comparison, we also evaluate an unconstrained $k$-nearest neighbor ($k$-NN, $k = 4$) topology constructed over $\mathbf{S}$ without thresholding.
-
-\subsection{Wide-and-Deep GATv2 Architecture}
-Fig.~\ref{fig:architecture} illustrates the complete two-stage Edge-GIDS v2 pipeline. The classifier ($105{,}928$ trainable parameters) pairs a residual GATv2 graph encoder with a raw-feature skip connection inspired by Wide-and-Deep learning \cite{cheng2016widedeep}:
-
-\begin{figure*}[!t]
+\begin{table}[h]
 \centering
-\includegraphics[width=\textwidth]{edge_gids_architecture.png}
-\caption{End-to-end Edge-GIDS v2 architecture: (Stage A) homophily-filtered ($\tau = 0.85$) and temporally chained sliding-window subgraph construction ($W = 128$), and (Stage B) Wide-and-Deep GATv2 classifier combining relational graph embeddings ($\mathbf{h}^{(2)} \in \mathbb{R}^{96}$) with direct raw flow skip features ($\mathbf{x}_i \in \mathbb{R}^{39}$).}
-\label{fig:architecture}
-\end{figure*}
-\begin{enumerate}
-    \item \textbf{Point Projection:} Raw flow features $\mathbf{x}_i \in \mathbb{R}^{39}$ are projected to $\mathbf{h}_i^{(0)} \in \mathbb{R}^{96}$ via a linear layer, \texttt{LayerNorm}, \texttt{GELU}, and dropout ($p = 0.15$).
-    \item \textbf{Residual GATv2 Message Passing:} Two stacked \texttt{GATv2Conv} layers \cite{brody2022gatv2} ($H = 2$ attention heads, averaged via \texttt{concat=False}, attention dropout $0.1$) refine relational embeddings with residual connections and \texttt{LayerNorm}:
-    \begin{equation}
-        \mathbf{h}_i^{(\ell)} = \mathrm{LayerNorm}\!\left(\mathbf{h}_i^{(\ell-1)} + \mathrm{GELU}\!\left(\mathrm{GATv2}^{(\ell)}(\mathbf{h}^{(\ell-1)}, \mathcal{E}_w)_i\right)\right)
-    \end{equation}
-    for $\ell \in \{1, 2\}$.
-    \item \textbf{Wide-and-Deep Fusion Head:} To prevent graph smoothing from washing out sharp raw thresholds (e.g., protocol flags and packet rates), raw inputs are concatenated directly with the final graph embedding: $\mathbf{z}_i = [\mathbf{x}_i \,\|\, \mathbf{h}_i^{(2)}] \in \mathbb{R}^{135}$. A $3$-layer MLP head ($135 \to 128 \to 64 \to 8$) with \texttt{LayerNorm}, \texttt{GELU}, and dropout ($p=0.15$) produces class logits. Training uses \texttt{AdamW} ($\mathrm{lr} = 3\times 10^{-3}$, weight decay $10^{-4}$) for $12$ epochs with cross-entropy loss and label smoothing ($0.01$).
-\end{enumerate}
-
-\subsection{Baselines and Fair CPU Benchmarking Protocol}
-We compare Edge-GIDS v2 against four baselines:
-\begin{itemize}
-    \item \textbf{Random Forest (RF):} $100$ trees, maximum depth $15$ ($23.18\text{ MB}$ serialized).
-    \item \textbf{XGBoost:} $100$ boosted trees, maximum depth $6$, learning rate $0.1$ ($1.45\text{ MB}$ serialized).
-    \item \textbf{Edge-MLP:} $3$-layer MLP ($39 \to 96 \to 48 \to 8$) with \texttt{BatchNorm}, \texttt{GELU}, and dropout $0.2$ ($9{,}176$ parameters, $0.06\text{ MB}$), trained for $10$ epochs with \texttt{Adam} ($\mathrm{lr} = 3\times 10^{-3}$, weight decay $10^{-4}$, batch size $256$).
-    \item \textbf{1D-CNN:} Two $1\text{D}$ convolutional blocks ($32$ and $64$ channels) with adaptive pooling and a $64$-unit dense head ($23{,}496$ parameters, $0.10\text{ MB}$), trained identically to Edge-MLP.
-\end{itemize}
-
-All models are trained and evaluated across five independent random seeds ($\{42, 101, 2024, 777, 999\}$). CPU inference is strictly constrained to $2$ threads (\texttt{torch.set\_num\_threads(2)} for PyTorch; \texttt{n\_jobs=2} for tree models) on identical input batches of size $B = 128$, using $20$ warm-up iterations followed by $100$ timed iterations (reporting median timing $t_{\text{med}}$). For every model, we report: (i) \emph{per-flow compute latency} ($t_{\text{med}} / B$ in $\mu\text{s}$), (ii) \emph{batch throughput} ($B / t_{\text{med}}$ in flows/s), and (iii) \emph{end-to-end detection delay} (the $128$-flow batch inference time $t_{\text{med}}$). Crucially, for window-based graph inference, end-to-end delay explicitly adds the window-fill buffering time $t_{\text{buf}} = W / R_{\text{in}} = 128 / 10{,}000 = 12.80\text{ ms}$ (assuming an arrival rate of $R_{\text{in}} = 10{,}000\text{ flows/s}$) to $t_{\text{med}}$.
-
-\section{Experimental Results}
-
-\subsection{Multi-Seed Comparison Against Baselines}
-Table~\ref{tab:multi_seed_comparison} and Fig.~\ref{fig:pareto}(a) summarize the 5-seed detection and systems benchmarks. Edge-GIDS v2 achieves $73.88 \pm 0.19\%$ Accuracy, $65.18 \pm 0.36\%$ Macro-F1, $73.32 \pm 0.14\%$ Weighted-F1, and $3.89 \pm 0.03\%$ FAR. Compared to the neural baselines, Edge-GIDS v2 improves Macro-F1 by $+1.28\%$ over Edge-MLP ($63.90 \pm 0.62\%$) and $+4.64\%$ over 1D-CNN ($60.54 \pm 0.82\%$) while reducing seed-to-seed variance. In terms of model footprint, Edge-GIDS v2 ($0.41\text{ MB}$) is $3.5\times$ smaller than XGBoost ($1.45\text{ MB}$) and $56\times$ smaller than Random Forest ($23.18\text{ MB}$).
-
-\begin{figure*}[!t]
-\centering
-\includegraphics[width=\textwidth]{pareto_tradeoff.png}
-\caption{Empirical trade-off analysis across 5 random seeds on stratified CICIoT2023: (a) Macro-F1 vs.\ end-to-end detection delay (log scale), illustrating the Pareto frontier formed by Edge-MLP and XGBoost alongside the $12.80\text{ ms}$ sliding-window fill overhead of Edge-GIDS v2; (b) per-class F1 comparison across all eight traffic categories.}
-\label{fig:pareto}
-\end{figure*}
-
-\begin{table*}[!t]
-\centering
-\caption{5-Seed Statistical Comparison ($\text{Mean} \pm \text{Std}$) on Stratified CICIoT2023 Under Fair 2-Thread CPU Profiling}
-\label{tab:multi_seed_comparison}
+\caption{Training and 2-Thread CPU Profiling Hyperparameters Across Models.}
+\label{tab:hyperparams}
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{lcccccccc}
+\begin{tabular}{llll}
 \toprule
-\textbf{Model} & \textbf{Accuracy (\%)} & \textbf{Macro-F1 (\%)} & \textbf{Weighted-F1 (\%)} & \textbf{FAR (\%)} & \textbf{Latency ($\mu$s/flow)} & \textbf{E2E Delay (ms)} & \textbf{Throughput (flows/s)} & \textbf{Size (MB)} \\
+\textbf{Model} & \textbf{Optimization / Config} & \textbf{Batch / Window} & \textbf{CPU Eval Threads} \\
 \midrule
-Random Forest  & $78.49 \pm 0.15$ & $72.20 \pm 0.28$ & $78.10 \pm 0.16$ & $3.22 \pm 0.02$ & $224.1 \pm 27.2$ & 28.68 & 4,518   & 23.18 \\
-XGBoost        & $\mathbf{78.59 \pm 0.00}$ & $\mathbf{72.71 \pm 0.00}$ & $\mathbf{78.26 \pm 0.00}$ & $\mathbf{3.21 \pm 0.00}$ & $9.5 \pm 0.5$    & 1.21  & 105,671 & 1.45  \\
-Edge-MLP       & $73.66 \pm 0.23$ & $63.90 \pm 0.62$ & $72.80 \pm 0.39$ & $3.92 \pm 0.05$ & $\mathbf{1.2 \pm 0.1}$ & $\mathbf{0.15}$ & $\mathbf{856,896}$ & $\mathbf{0.06}$ \\
-1D-CNN         & $72.51 \pm 0.63$ & $60.54 \pm 0.82$ & $71.17 \pm 0.58$ & $4.10 \pm 0.10$ & $11.3 \pm 0.5$   & 1.45  & 88,489  & 0.10  \\
-\midrule
-\textbf{Edge-GIDS v2} & $73.88 \pm 0.19$ & $65.18 \pm 0.36$ & $73.32 \pm 0.14$ & $3.89 \pm 0.03$ & $29.1 \pm 1.5$ & 16.53$^\dagger$ & 34,441 & 0.41 \\
-\bottomrule
-\multicolumn{9}{l}{\footnotesize $^\dagger$Includes $12.80\text{ ms}$ sliding-window fill delay ($W=128$ at $10{,}000\text{ flows/s}$) plus median graph batch inference time.}
-\end{tabular}%
-}
-\end{table*}
-
-However, XGBoost outperforms Edge-GIDS v2 across detection and speed metrics: $+7.53\%$ higher Macro-F1 ($72.71\%$ vs.\ $65.18\%$), lower FAR ($3.21\%$ vs.\ $3.89\%$), $3\times$ lower per-flow compute latency ($9.5\,\mu\text{s}$ vs.\ $29.1\,\mu\text{s}$), and $13.7\times$ lower end-to-end delay ($1.21\text{ ms}$ vs.\ $16.53\text{ ms}$). Edge-MLP achieves the lowest latency ($1.2 \pm 0.1\,\mu\text{s}$), highest throughput ($856{,}896\text{ flows/s}$), and smallest footprint ($0.06\text{ MB}$), trailing Edge-GIDS v2 by $1.28\%$ Macro-F1.
-
-\subsection{Per-Class Detection and Confusion Analysis}
-Table~\ref{tab:per_class_f1} and Fig.~\ref{fig:pareto}(b) detail per-class F1 scores across all eight traffic classes, and Fig.~\ref{fig:confusion_matrix} shows the normalized confusion matrix for Edge-GIDS v2. All models excel on Mirai ($99.6\text{--}99.9\%$ F1). Edge-GIDS v2 beats both Edge-MLP and 1D-CNN on Benign ($70.6\%$), Spoofing ($64.9\%$), BruteForce ($45.3\%$ vs.\ $42.0\%$ and $36.8\%$), and Web ($28.6\%$ vs.\ $22.9\%$ and $8.9\%$). Nevertheless, XGBoost retains an advantage of $10.7\text{--}23.4\%$ F1 on BruteForce ($56.0\%$), Web ($41.9\%$), and Spoofing ($88.3\%$). As seen in Fig.~\ref{fig:confusion_matrix}, Edge-GIDS v2 errors cluster along two interpretable boundaries: (a) symmetric DDoS/DoS confusion ($27\%$ of DDoS predicted as DoS; $17\%$ vice versa) with virtually zero leakage into non-flood classes, and (b) low-volume application-layer attacks (Web, BruteForce, Recon, Spoofing) partially overlapping with Benign traffic ($26\text{--}34\%$ false negatives) when payload bytes are absent.
-
-\begin{table*}[!t]
-\centering
-\caption{Per-Class F1-Score Breakdown (\% $\text{Mean} \pm \text{Std}$ Across 5 Seeds; Test Support $\ge 240$ Per Class)}
-\label{tab:per_class_f1}
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{lcccccccc}
-\toprule
-\textbf{Model} & \textbf{Benign} & \textbf{BruteForce} & \textbf{DDoS} & \textbf{DoS} & \textbf{Mirai} & \textbf{Recon} & \textbf{Spoofing} & \textbf{Web} \\
-\midrule
-Random Forest & $75.5 \pm 0.2$ & $52.5 \pm 1.0$ & $80.0 \pm 0.1$ & $\mathbf{77.6 \pm 0.2}$ & $\mathbf{99.9 \pm 0.0}$ & $62.3 \pm 0.7$ & $87.9 \pm 0.4$ & $41.8 \pm 0.7$ \\
-XGBoost       & $\mathbf{76.1 \pm 0.0}$ & $\mathbf{56.0 \pm 0.0}$ & $\mathbf{80.1 \pm 0.0}$ & $76.9 \pm 0.0$ & $\mathbf{99.9 \pm 0.0}$ & $\mathbf{62.5 \pm 0.0}$ & $\mathbf{88.3 \pm 0.0}$ & $\mathbf{41.9 \pm 0.0}$ \\
-Edge-MLP      & $69.6 \pm 0.7$ & $42.0 \pm 0.8$ & $77.7 \pm 1.2$ & $75.7 \pm 1.4$ & $99.8 \pm 0.0$ & $58.9 \pm 1.0$ & $64.6 \pm 0.8$ & $22.9 \pm 3.6$ \\
-1D-CNN        & $68.2 \pm 1.0$ & $36.8 \pm 1.5$ & $78.4 \pm 1.8$ & $73.7 \pm 2.5$ & $99.6 \pm 0.1$ & $56.9 \pm 1.1$ & $61.8 \pm 1.4$ & $8.9 \pm 4.7$  \\
-\midrule
-\textbf{Edge-GIDS v2} & $70.6 \pm 0.6$ & $45.3 \pm 1.8$ & $78.0 \pm 0.3$ & $75.3 \pm 0.6$ & $99.7 \pm 0.1$ & $58.9 \pm 0.6$ & $64.9 \pm 0.6$ & $28.6 \pm 3.3$ \\
+Random Forest & $100$ trees, \texttt{max\_depth=15} & $B=128$ flows & \texttt{n\_jobs=2} \\
+XGBoost       & $100$ trees, \texttt{max\_depth=6}, $\mathrm{lr}=0.1$ & $B=128$ flows & \texttt{n\_jobs=2} \\
+Edge-MLP      & \texttt{Adam} ($\mathrm{lr}=3\times 10^{-3}$, wd $10^{-4}$), $10$ epochs & Train $256$; Eval $128$ & $2$ threads \\
+1D-CNN        & \texttt{Adam} ($\mathrm{lr}=3\times 10^{-3}$, wd $10^{-4}$), $10$ epochs & Train $256$; Eval $128$ & $2$ threads \\
+Edge-GIDS v2  & \texttt{AdamW} ($\mathrm{lr}=3\times 10^{-3}$, wd $10^{-4}$), ls $0.01$, $12$ epochs & $16$ graphs ($W=128$) & $2$ threads \\
 \bottomrule
 \end{tabular}%
 }
-\end{table*}
-
-\begin{figure}[!t]
-\centering
-\includegraphics[width=\linewidth]{edge_gids_confusion_matrix.png}
-\caption{Normalized confusion matrix for Edge-GIDS v2 on the stratified CICIoT2023 test partition ($5{,}880$ flows). Flood classes (Mirai, DoS, DDoS) isolate cleanly from benign and low-volume threats, whereas BruteForce and Web flows frequently overlap with Benign and Recon.}
-\label{fig:confusion_matrix}
-\end{figure}
-
-\subsection{5-Seed Component Ablation Study}
-To isolate the contribution of each architectural design choice, Table~\ref{tab:ablation_study} evaluates four variants of the \texttt{EdgeGIDSModel} backbone across the exact same five seeds and $12$-epoch training schedule:
-\begin{enumerate}
-    \item \textbf{Variant 1 (MLP Only):} Disables graph message passing (\texttt{use\_graph=False}) while retaining identical projection and classifier capacity.
-    \item \textbf{Variant 2 (Unconstrained $k$-NN):} Replaces homophily thresholding ($\tau = 0.85$) with fixed-degree $k=4$ cosine neighbors.
-    \item \textbf{Variant 3 (Pure GNN):} Removes the wide raw-feature concatenation skip (\texttt{use\_wide\_skip=False}).
-    \item \textbf{Variant 4 (Full Edge-GIDS v2):} Combines homophily filtering, two residual GATv2 layers, and the wide skip connection.
-\end{enumerate}
-
-\begin{table*}[!t]
-\centering
-\caption{5-Seed Component Ablation Study ($\text{Mean} \pm \text{Std}$) Isolating Graph Topology, Homophily Filtering, and Wide Skip}
-\label{tab:ablation_study}
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{lccccccc}
-\toprule
-\textbf{Architecture Variant} & \textbf{Accuracy (\%)} & \textbf{Macro-F1 (\%)} & \textbf{Weighted-F1 (\%)} & \textbf{FAR (\%)} & \textbf{Latency ($\mu$s/flow)} & \textbf{E2E Delay (ms)} & \textbf{Throughput (flows/s)} \\
-\midrule
-Variant 1: MLP Only (No Graph)       & $\mathbf{73.91 \pm 0.36}$ & $64.93 \pm 0.84$ & $\mathbf{73.27 \pm 0.46}$ & $3.90 \pm 0.06$ & $\mathbf{1.4 \pm 0.1}$ & $\mathbf{0.19}$ & $\mathbf{698{,}722}$ \\
-Variant 2: Unconstrained $k$-NN      & $73.72 \pm 0.22$ & $\mathbf{65.29 \pm 0.44}$ & $73.17 \pm 0.25$ & $\mathbf{3.89 \pm 0.04}$ & $13.0 \pm 1.1$ & 14.47 & 77,376 \\
-Variant 3: Pure GNN (No Wide Skip)   & $73.54 \pm 0.09$ & $64.58 \pm 0.25$ & $72.90 \pm 0.03$ & $3.93 \pm 0.02$ & $16.5 \pm 1.9$ & 14.92 & 61,167 \\
-Variant 4: Full Edge-GIDS v2         & $73.57 \pm 0.22$ & $64.99 \pm 0.37$ & $73.02 \pm 0.30$ & $3.93 \pm 0.03$ & $16.5 \pm 1.7$ & 14.91 & 61,128 \\
-\bottomrule
-\end{tabular}%
-}
-\end{table*}
-
-Two important findings emerge from Table~\ref{tab:ablation_study}. First, adding the Wide raw-feature skip (Variant 4 vs.\ Variant 3) raises Macro-F1 from $64.58\%$ to $64.99\%$, while graph message passing substantially stabilizes Macro-F1 variance across seeds ($\pm 0.37\%$ and $\pm 0.25\%$ vs.\ $\pm 0.84\%$ for MLP Only). Second, fixed-degree unconstrained $k$-NN ($k=4$) achieves slightly higher Macro-F1 ($65.29 \pm 0.44\%$) and lower CPU latency ($13.0 \pm 1.1\,\mu\text{s}$ vs.\ $16.5 \pm 1.7\,\mu\text{s}$) than fixed-threshold homophily ($\tau = 0.85$), because dense volumetric flood windows create high-degree clusters under global thresholding whereas $k=4$ bounds edge count per window. Most importantly, Variant 1 (MLP Only) achieves $64.93\%$ Macro-F1---statistically tied with Full Edge-GIDS v2---at nearly $12\times$ lower CPU latency ($1.4\,\mu\text{s}$ vs.\ $16.5\,\mu\text{s}$) and $78\times$ lower end-to-end delay ($0.19\text{ ms}$ vs.\ $14.91\text{ ms}$). Note that standalone ablation CPU runs yielded $16.5\,\mu\text{s}$ for Variant 4 versus $29.1\,\mu\text{s}$ during the full baseline sweep in Table~\ref{tab:multi_seed_comparison} due to host CPU scheduling variance; in both cases, window buffering dominates total end-to-end delay.
-
-\subsection{Dynamic INT8 Quantization Profiling}
-Table~\ref{tab:quantization_table} profiles serialized storage and 2-thread CPU inference speed for FP32 versus dynamic INT8 quantization of \texttt{nn.Linear} layers on \texttt{EdgeGIDSModel}. Dynamic INT8 reduces serialized model storage by $19.9\%$ ($0.41\text{ MB}$ to $0.33\text{ MB}$), as linear weights shrink while LayerNorm and GATv2 attention parameters remain in FP32. However, on small hidden widths ($96\text{--}128$), per-invocation activation quantization/dequantization overhead increases CPU latency from $47.38\,\mu\text{s}$ to $56.34\,\mu\text{s}$ per flow ($21{,}107$ down to $17{,}749\text{ flows/s}$).
-
-\begin{table}[!t]
-\centering
-\caption{Impact of Dynamic INT8 Quantization on Edge-GIDS v2 CPU Footprint and Latency}
-\label{tab:quantization_table}
-\begin{tabular}{lcccc}
-\toprule
-\textbf{Precision} & \textbf{Size (MB)} & \textbf{Latency ($\mu$s)} & \textbf{Throughput} & \textbf{Reduction} \\
-\midrule
-FP32 Baseline & 0.41 & \textbf{47.38} & \textbf{21,107/s} & Baseline \\
-INT8 Dynamic  & \textbf{0.33} & 56.34 & 17,749/s & 19.9\% \\
-\bottomrule
-\end{tabular}
 \end{table}
-
-\section{Discussion: Lessons for Edge IoT NIDS Design}
-Our controlled results directly confirm the tabular inductive-bias gap analyzed by Grinsztajn et al.\ \cite{grinsztajn2022tabular}:
-\begin{enumerate}
-    \item \textbf{Why XGBoost Wins on Flow-Aggregated CSVs:} CICIoT2023 records consist of pre-aggregated per-flow statistics (e.g., inter-arrival time, packet rate, total byte counts, and protocol flags) rather than raw host-to-host communication graphs. Axis-aligned tree splits naturally isolate sharp protocol thresholds and ignore noisy columns, yielding $72.71\%$ Macro-F1 without neighborhood smoothing.
-    \item \textbf{Synthetic Window Graphs vs.\ True Topology:} Constructing artificial $k$-NN or cosine-similarity graphs over sliding tabular windows does not recover missing IP/port socket topology. Instead, it introduces $12.8\text{ ms}$ of buffering delay and adds message-passing overhead for marginal accuracy gains over a standalone MLP ($65.18\%$ vs.\ $63.90\%$ in Table~\ref{tab:multi_seed_comparison}; $64.99\%$ vs.\ $64.93\%$ in Table~\ref{tab:ablation_study}).
-    \item \textbf{Practical Deployment Guidance:} For edge gateways with $\ge 2\text{ MB}$ RAM running tabular flow extractors, \textbf{XGBoost} ($1.45\text{ MB}$, $9.5\,\mu\text{s}$, $72.71\%$ Macro-F1) remains the clear Pareto winner. For ultra-constrained microcontrollers or sub-millisecond neural pipelines ($<100\text{ KB}$), a lightweight \textbf{Edge-MLP} ($0.06\text{ MB}$, $1.2\,\mu\text{s}$) outperforms heavier convolutional or synthetic-graph models in latency-normalized efficiency. Graph-based IDS architectures should be reserved for environments where authentic multi-host edge topology (source/destination IP graphs or lateral-movement paths) is actually available rather than synthesized from independent flow vectors.
-    \item \textbf{Quantization Caveat on Tiny Networks:} Dynamic INT8 quantization saves disk/RAM footprint ($19.9\%$), but should not be assumed to accelerate tiny edge GNNs on x86 CPUs unless target hardware provides native INT8 SIMD kernels that outweigh runtime activation quantization cost.
-\end{enumerate}
-
-\section{Conclusion and Reproducibility}
-We presented Edge-GIDS v2 alongside a leak-free, 5-seed, fair-CPU benchmark comparing Wide-and-Deep GATv2 models against tree ensembles and compact neural baselines on CICIoT2023. While Edge-GIDS v2 delivers a compact $0.41\text{ MB}$ ($0.33\text{ MB}$ INT8) footprint and outperforms Edge-MLP and 1D-CNN in Macro-F1, our transparent evaluation demonstrates that XGBoost achieves superior Macro-F1 ($72.71\%$), lower FAR ($3.21\%$), and faster end-to-end execution ($1.21\text{ ms}$), while a simple MLP-only variant captures comparable neural accuracy without window-buffering overhead. By eliminating evaluation leakage and reporting end-to-end buffering delays alongside component ablations, we hope this open benchmark helps practitioners avoid unnecessary graph complexity on tabular telemetry and focus future GNN-IDS research on authentic network-topology data.
-
-All preprocessing scripts (\texttt{preprocess\_stratified.py}), graph builders (\texttt{graph\_constructor.py}), model definitions (\texttt{edge\_gids\_model.py}), the 5-seed evaluation engine (\texttt{master\_evaluator.py}), and figure generators (\texttt{generate\_paper\_figures.py}) are publicly documented in the accompanying repository.
-
-\bibliographystyle{IEEEtran}
-\bibliography{references}
 
 \end{document}

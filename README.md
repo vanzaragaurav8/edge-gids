@@ -1,10 +1,9 @@
 # Edge-GIDS: A Lightweight Graph-Based Intrusion Detection System for Resource-Constrained IoT Networks
 
-[![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)](https://www.python.org/)
-[![PyTorch](https://img.shields.io/badge/PyTorch-2.0+-ee4c2c.svg)](https://pytorch.org/)
-[![PyG](https://img.shields.io/badge/PyTorch--Geometric-2.4+-3c2179.svg)](https://pyg.org/)
-[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25164759.svg)](https://doi.org/10.5281/zenodo.25164759)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
+[![PyTorch](https://img.shields.io/badge/PyTorch-2.0%2B-red.svg)](https://pytorch.org/)
+[![PyG](https://img.shields.io/badge/PyTorch--Geometric-2.4%2B-green.svg)](https://pyg.org/)
+[![License](https://img.shields.io/badge/License-MIT-purple.svg)](LICENSE)
 
 Official implementation, benchmark suite, and LaTeX manuscript for **"Edge-GIDS: Evaluating Wide-and-Deep Graph Attention Networks vs. Tree Ensembles for Edge IoT Intrusion Detection Under Fair Latency and Memory Constraints."**
 
@@ -25,7 +24,7 @@ This repository provides a reproducible, leak-free benchmark comparing **Edge-GI
 ├── edge_gids_model.py         # Step 3: Edge-GIDS Wide & Deep neural network architecture
 ├── master_evaluator.py        # Step 4: 5-seed evaluation, 5-seed ablation, fair 2-thread CPU profiling & INT8
 ├── generate_paper_figures.py  # Step 5: Reproducible architecture & Pareto trade-off figure generator
-├── main.tex                   # IEEEtran LaTeX manuscript (ready for Overleaf / TechRxiv / arXiv)
+├── main.tex                   # Single-column preprint LaTeX manuscript (Overleaf / TechRxiv / arXiv)
 ├── references.bib             # Verified BibTeX bibliography
 ├── requirements.txt           # Python dependencies
 ├── table_final_comparison.*   # 5-seed baseline comparison (LaTeX & CSV)
@@ -67,7 +66,7 @@ Regenerate the architecture diagram and Pareto trade-off chart from the CSV outp
 ```bash
 python generate_paper_figures.py
 ```
-Upload `main.tex`, `references.bib`, `edge_gids_architecture.png`, `pareto_tradeoff.png`, and `edge_gids_confusion_matrix.png` to Overleaf (or compile with `pdflatex` + `bibtex`) to build the IEEE-formatted PDF.
+Upload `main.tex`, `references.bib`, `edge_gids_architecture.png`, `pareto_tradeoff.png`, and `edge_gids_confusion_matrix.png` to Overleaf (or compile with `pdflatex` + `bibtex`) to build the typeset PDF.
 
 ---
 
@@ -86,21 +85,17 @@ Upload `main.tex`, `references.bib`, `edge_gids_architecture.png`, `pareto_trade
 > **Key Empirical Findings:**
 > - **Neural vs. Neural:** Edge-GIDS v2 outperforms Edge-MLP (+1.28% Macro-F1) and 1D-CNN (+4.64% Macro-F1) with lower cross-seed variance and a compact **0.41 MB** (**0.33 MB** INT8) footprint.
 > - **Tree Dominance on Tabular Flows:** XGBoost still leads overall (72.71% Macro-F1, 3.21% FAR, 9.5 $\mu\text{s}$ latency, 1.21 ms E2E delay) due to axis-aligned splits on flow-level statistics.
-> - **Ablation Insight (5 Seeds):** Disabling the graph module (`Variant 1: MLP Only`) achieves 64.93 ± 0.84% Macro-F1 at 1.4 ± 0.1 $\mu\text{s}$ latency (0.19 ms E2E delay), highlighting the cost of synthesizing sliding-window graphs when true host-to-host IP topology is unavailable.
+> - **Ablation Insight (5 Seeds):** Disabling the graph module (`Variant 1: MLP Only`) achieves 64.93 ± 0.84% Macro-F1 at 1.4 ± 0.1 $\mu\text{s}$ latency (0.19 ms E2E delay), statistically tying Full Edge-GIDS v2 ($p = 0.8957$) at $12\times$ lower compute latency ($p = 0.0001$), because $\tau=0.85$ + sequence chaining yields denser, lower-homophily windows (53.76% vs.\ 56.77% non-self homophily for $k$-NN $k=4$).
 
 ---
 
 ## 📜 Citation
 If you use Edge-GIDS in your research, please cite:
 ```bibtex
-```bibtex
-@software{vanzara2026edgegids,
-  author       = {Vanzara, Gaurav},
-  title        = {{Edge-GIDS: Evaluating Wide-and-Deep Graph Attention Networks vs. Tree Ensembles for Edge IoT Intrusion Detection Under Fair Latency and Memory Constraints}},
-  year         = {2026},
-  publisher    = {Zenodo},
-  version      = {v1.0.0},
-  doi          = {10.5281/zenodo.25164759},
-  url          = {https://doi.org/10.5281/zenodo.25164759}
+@misc{edge_gids2026,
+  title={Edge-GIDS: Evaluating Wide-and-Deep Graph Attention Networks vs. Tree Ensembles for Edge IoT Intrusion Detection Under Fair Latency and Memory Constraints},
+  author={Vanzara, Gaurav},
+  year={2026},
+  howpublished={\url{https://github.com/vanzaragaurav8/edge-gids}}
 }
 ```
