@@ -44,7 +44,7 @@ This repository provides a reproducible, leak-free benchmark comparing **Edge-GI
 
 ### 1. Environment Setup
 ```bash
-git clone https://github.com/your-username/edge-gids.git
+git clone https://github.com/vanzaragaurav8/edge-gids.git
 cd edge-gids
 pip install -r requirements.txt
 ```
